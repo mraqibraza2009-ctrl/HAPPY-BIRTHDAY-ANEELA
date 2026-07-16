@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Happy Birthday</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;700;800&family=Great+Vibes&family=Montserrat:wght@300;400;500&display=swap" rel="stylesheet">
+
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{
+  font-family:'Montserrat',sans-serif;
+  background:#f3cbd4;
+  overflow-x:hidden;
+  transition:background .6s ease;
+}
+
+/* NIGHT MODE */
+body.night{background:#140c1a;}
+body.night .canvas{
+  background:linear-gradient(135deg,#2a1733,#3a1f46);
+  color:#fff;
+}
+body.night .main-title{color:#ff8fb1;}
+body.night .script-text{color:#ffd1dc;}
+body.night .subtitle{color:#f8dbe4;}
+body.night .small-text{color:#ffd1dc;}
+
+/* LOADER */
+#loader{
+  position:fixed;inset:0;
+  background:linear-gradient(135deg,#e6b8c2,#d78ea0,#b76e79);
+  display:flex;justify-content:center;align-items:center;
+  flex-direction:column;
+  z-index:99999;
+  transition:opacity 1s ease;
+}
+.circle-wrapper{position:relative;width:150px;height:150px;margin-bottom:30px;}
+svg{width:150px;height:150px;animation:rotate 3s linear infinite;}
+@keyframes rotate{100%{transform:rotate(360deg)}}
+circle{fill:none;stroke-width:4;stroke-linecap:round}
+.bg{stroke:rgba(255,255,255,.3)}
+.progress{stroke:white;stroke-dasharray:150;stroke-dashoffset:100;animation:dash 2s ease-in-out infinite}
+@keyframes dash{
+  0%{stroke-dashoffset:150}
+  50%{stroke-dashoffset:30}
+  100%{stroke-dashoffset:150}
+}
+.flower{
+  position:absolute;top:50%;left:50%;
+  transform:translate(-50%,-50%);
+  font-size:32px;
+  animation:pulse 2s ease-in-out infinite;
+}
+@keyframes pulse{
+  0%,100%{transform:translate(-50%,-50%) scale(1)}
+  50%{transform:translate(-50%,-50%) scale(1.15)}
+}
+.loader-title{
+  font-family:'Playfair Display',serif;
+  font-style:italic;
+  font-size:34px;
+  color:white;
+}
+
+/* MAIN */
+#main{
+  display:none;
+  min-height:100vh;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  padding:40px 20px;
+}
+.canvas{
+  width:1100px;
+  max-width:100%;
+  min-height:750px;
+  background:linear-gradient(135deg,#f5d7de,#f2c4cf,#e7a9b8);
+  display:flex;
+  flex-direction:column;
+  justify-content:center;
+  align-items:center;
+  position:relative;
+  border-radius:20px;
+  box-shadow:0 40px 100px rgba(0,0,0,.15);
+  overflow:hidden;
+  transform:scale(.95);
+  opacity:0;
+  transition:all .8s ease;
+}
+.canvas.show{
+  transform:scale(1);
+  opacity:1;
+}
+
+/* Parallax subtle */
+.canvas::before{
+  content:"";
+  position:absolute;
+  width:300px;height:300px;
+  background:radial-gradient(circle,rgba(255,255,255,.3),transparent 70%);
+  top:-100px;left:-100px;
+  pointer-events:none;
+}
+
+/* Floating petals */
+.floating{position:absolute;inset:0;pointer-events:none}
+.floating span{
+  position:absolute;
+  font-size:20px;
+  opacity:.7;
+  animation:floatUp linear infinite;
+}
+@keyframes floatUp{
+  from{transform:translateY(100vh) rotate(0deg)}
+  to{transform:translateY(-10vh) rotate(360deg)}
+}
+
+/* Text */
+.small-text{letter-spacing:4px;font-size:14px;color:#8a5a63;margin-bottom:20px}
+.main-title{
+  font-family:'Playfair Display',serif;
+  font-size:clamp(48px,6vw,80px);
+  font-weight:800;
+  color:#d14f6a;
+  text-align:center;
+}
+.script-text{
+  font-family:'Great Vibes',cursive;
+  font-size:clamp(36px,5vw,60px);
+  color:#5e2d36;
+  margin-top:20px;
+}
+.subtitle{margin-top:20px;font-size:18px;color:#5e2d36;opacity:.8}
+
+/* Ripple Button */
+.btn{
+  margin-top:40px;
+  padding:18px 40px;
+  background:linear-gradient(90deg,#ff6f91,#ff3f6c);
+  border:none;border-radius:50px;
+  color:white;cursor:pointer;
+  position:relative;overflow:hidden;
+}
+.btn::after{
+  content:"";
+  position:absolute;
+  width:0;height:0;
+  background:rgba(255,255,255,.4);
+  border-radius:50%;
+  transform:translate(-50%,-50%);
+  opacity:0;
+}
+.btn:active::after{
+  width:200px;height:200px;
+  opacity:1;
+  transition:.6s;
+}
+
+/* POPUP */
+.letter{
+  position:fixed;inset:0;
+  background:rgba(0,0,0,.6);
+  backdrop-filter:blur(6px);
+  display:flex;justify-content:center;align-items:center;
+  opacity:0;pointer-events:none;
+  transition:.5s;
+}
+.letter.show{opacity:1;pointer-events:auto}
+.secret-card{
+  background:#fff;
+  width:90%;max-width:550px;
+  padding:50px 40px;
+  border-radius:25px;
+  text-align:center;
+  box-shadow:0 25px 60px rgba(0,0,0,.25);
+}
+.secret-title{
+  font-family:'Playfair Display',serif;
+  font-style:italic;
+  font-size:32px;
+  color:#c05a75;
+  margin-bottom:25px;
+}
+.secret-text{
+  min-height:200px;
+  font-size:16px;
+  line-height:1.8;
+  text-align:left;
+}
+.close{position:absolute;top:20px;right:25px;cursor:pointer}
+
+/* Night stars */
+body.night::after{
+  content:"";
+  position:fixed;
+  inset:0;
+  background-image:radial-gradient(white 1px, transparent 1px);
+  background-size:40px 40px;
+  opacity:.08;
+  pointer-events:none;
+}
+</style>
+</head>
+<body>
+
+<audio id="bgMusic" autoplay loop>
+  <source src="https://cdn.pixabay.com/audio/2022/03/15/audio_3c5b55c1c2.mp3" type="audio/mpeg">
+</audio>
+
+<div id="loader">
+  <div class="circle-wrapper">
+    <svg viewBox="0 0 100 100">
+      <circle class="bg" cx="50" cy="50" r="45"/>
+      <circle class="progress" cx="50" cy="50" r="45"/>
+    </svg>
+    <div class="flower">🌸</div>
+  </div>
+  <div class="loader-title">A Magical Surprise...</div>
+</div>
+
+<div id="main">
+  <div class="canvas" id="canvas">
+
+    <button onclick="toggleTheme()" style="position:absolute;top:20px;right:20px">🌙</button>
+
+    <div class="floating" id="floating"></div>
+
+    <div class="small-text">✦ TODAY IS A VERY SPECIAL DAY ✦</div>
+
+    <div class="main-title">Happy<br>Birthday</div>
+
+    <div class="script-text">My Beautiful Bestie 🌸</div>
+
+    <div class="subtitle">The most beautiful soul I know...</div>
+
+    <button class="btn" onclick="openLetter()">🎁 Open Your Surprise →</button>
+
+  </div>
+</div>
+
+<div class="letter" id="letter">
+  <div class="secret-card">
+    <div class="secret-title">A Secret Message...</div>
+    <div class="secret-text" id="typedText"></div>
+    <div class="close" onclick="closeLetter()">✖</div>
+  </div>
+</div>
+
+<script>
+
+/* MUSIC FADE-IN */
+const music=document.getElementById("bgMusic");
+music.volume=0;
+window.addEventListener("load",()=>{
+  music.play().catch(()=>{});
+  let vol=0;
+  const fade=setInterval(()=>{
+    if(vol<0.3){vol+=0.01;music.volume=vol;}
+    else clearInterval(fade);
+  },100);
+});
+
+/* Loader Transition */
+setTimeout(()=>{
+  document.getElementById("loader").style.opacity="0";
+  setTimeout(()=>{
+    document.getElementById("loader").style.display="none";
+    document.getElementById("main").style.display="flex";
+    document.getElementById("canvas").classList.add("show");
+  },1000);
+},4000);
+
+/* Floating petals */
+const floating=document.getElementById("floating");
+const petals=["🌸","💖","✨"];
+for(let i=0;i<18;i++){
+  let span=document.createElement("span");
+  span.innerHTML=petals[Math.floor(Math.random()*petals.length)];
+  span.style.left=Math.random()*100+"%";
+  span.style.animationDuration=8+Math.random()*6+"s";
+  floating.appendChild(span);
+}
+
+/* Typing */
+const message=`Aneela 💖
+
+Sach kahun… itne words nahi hote jo bata sake tum kitni special ho ✨
+
+Tum woh subah ho jiska intezar hota hai,
+woh shaam jo sukoon deti hai 🌸
+
+Happy Birthday, meri beautiful bestie 💕
+
+Dua hai yeh saal tumhari story ka sabse khoobsurat chapter ho 📖✨
+
+Tum aaj bhi special ho,
+kal bhi rahogi 🤍
+
+— AQII 💫`;
+
+let i=0;
+function typeWriter(){
+  if(i<message.length){
+    document.getElementById("typedText").innerHTML+=message.charAt(i);
+    i++;
+    setTimeout(typeWriter,20);
+  }
+}
+
+function openLetter(){
+  document.getElementById("letter").classList.add("show");
+  document.getElementById("typedText").innerHTML="";
+  i=0;
+  typeWriter();
+}
+
+function closeLetter(){
+  document.getElementById("letter").classList.remove("show");
+}
+
+function toggleTheme(){
+  document.body.classList.toggle("night");
+}
+
+</script>
+</body>
+</html>
